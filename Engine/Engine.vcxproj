@@ -159,6 +159,8 @@ call "$(SolutionDir)UpdateLib.bat"</Command>
     <ClInclude Include="public\ConstantBuffer.h" />
     <ClInclude Include="Public\Engine_Global.h" />
     <ClInclude Include="Public\Input_Device.h" />
+    <ClInclude Include="public\Light.h" />
+    <ClInclude Include="public\Light_Manager.h" />
     <ClInclude Include="Public\Object_Manager.h" />
     <ClInclude Include="public\Component.h" />
     <ClInclude Include="Public\Engine_Defines.h" />
@@ -193,6 +195,7 @@ call "$(SolutionDir)UpdateLib.bat"</Command>
     <ClInclude Include="public\UIObject.h" />
     <ClInclude Include="public\VIBuffer.h" />
     <ClInclude Include="Public\VIBuffer_Rect.h" />
+    <ClInclude Include="public\VIBuffer_Terrain.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="private\Camera.cpp" />
@@ -206,6 +209,8 @@ call "$(SolutionDir)UpdateLib.bat"</Command>
     <ClCompile Include="private\Layer.cpp" />
     <ClCompile Include="private\Level.cpp" />
     <ClCompile Include="private\Level_Manager.cpp" />
+    <ClCompile Include="private\Light.cpp" />
+    <ClCompile Include="private\Light_Manager.cpp" />
     <ClCompile Include="private\Pipeline.cpp" />
     <ClCompile Include="Private\PixelShader.cpp" />
     <ClCompile Include="private\SamplerState.cpp" />
@@ -226,6 +231,7 @@ call "$(SolutionDir)UpdateLib.bat"</Command>
     <ClCompile Include="private\UIObject.cpp" />
     <ClCompile Include="private\VIBuffer.cpp" />
     <ClCompile Include="Private\VIBuffer_Rect.cpp" />
+    <ClCompile Include="private\VIBuffer_Terrain.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Bin\ShaderFiles\Engine_PixelShader_Defines.hlsli" />

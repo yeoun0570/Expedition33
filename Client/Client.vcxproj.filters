@@ -52,6 +52,9 @@
     <Filter Include="02. GameObjects\Camera\Free">
       <UniqueIdentifier>{dcc0560c-c8fa-4670-9921-9dab4bc34a72}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Terrain">
+      <UniqueIdentifier>{b6163be3-b913-4429-bec4-26c4c1d4e072}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="public\MainApp.h">
@@ -96,6 +99,9 @@
     <ClInclude Include="public\Camera_Free.h">
       <Filter>02. GameObjects\Camera\Free</Filter>
     </ClInclude>
+    <ClInclude Include="public\Terrain.h">
+      <Filter>02. GameObjects\Terrain</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Private\MainApp.cpp">
@@ -128,6 +134,9 @@
     <ClCompile Include="private\Camera_Free.cpp">
       <Filter>02. GameObjects\Camera\Free</Filter>
     </ClCompile>
+    <ClCompile Include="private\Terrain.cpp">
+      <Filter>02. GameObjects\Terrain</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Client.ico">
@@ -154,6 +163,12 @@
     </FxCompile>
     <FxCompile Include="Bin\ShaderFiles\PixelShader\PS_Mesh.hlsl">
       <Filter>97. ShaderFiles\Pixel</Filter>
+    </FxCompile>
+    <FxCompile Include="Bin\ShaderFiles\PixelShader\PS_PosNorTex.hlsl">
+      <Filter>97. ShaderFiles\Pixel</Filter>
+    </FxCompile>
+    <FxCompile Include="Bin\ShaderFiles\VertexShader\VS_PosNorTex.hlsl">
+      <Filter>97. ShaderFiles\Vertex</Filter>
     </FxCompile>
   </ItemGroup>
 </Project>

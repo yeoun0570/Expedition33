@@ -12,10 +12,12 @@
 #include "Prototype_Manager.h"
 #include "Object_Manager.h"
 #include "Sampler_Manager.h"
+#include "Light_Manager.h"
 
 
 #include "Renderer.h"
 #include "VIBuffer_Rect.h"
+#include "VIBuffer_Terrain.h"
 #include "VIBuffer_Mesh.h"
 #include "VertexShader.h"
 #include "PixelShader.h"
@@ -101,9 +103,15 @@ public:
 	int32_t Get_DIMouseMove(DIMM eMouseState);
 #pragma endregion
 
+#pragma region LIGHT_MANAGER
+	HRESULT Add_Light(LIGHT eType, const LIGHT_DESC& LightDesc);
+	HRESULT Bind_Light_VertexShader(uint32_t iIndex, uint32_t iSlot);
+	HRESULT Bind_Light_PixelShader(uint32_t iIndex, uint32_t iSlot);
+#pragma endregion
+
 
 private:
-	float2_t			m_vViewPortSize;
+	float2_t			m_vViewPortSize = {};
 
 private:
 	unique_ptr<CGraphic_Device>				m_pGraphic_Device = { nullptr };
@@ -113,6 +121,8 @@ private:
 	unique_ptr<CLevel_Manager>				m_pLevel_Manager = { nullptr };
 	unique_ptr<CPrototype_Manager>			m_pPrototype_Manager = { nullptr };
 	unique_ptr<CObject_Manager>				m_pObject_Manager = { nullptr };
+	unique_ptr<CLight_Manager>				m_pLight_Manager = { nullptr };
+
 	unique_ptr<CRenderer>					m_pRenderer = { nullptr };
 	unique_ptr<CPipeline>					m_pPipeline = { nullptr };
 

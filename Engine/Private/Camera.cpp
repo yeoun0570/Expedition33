@@ -1,4 +1,4 @@
-#include "Camera.h"
+    #include "Camera.h"
 
 CCamera::CCamera(const ComPtr<ID3D11Device>& pDevice, const ComPtr<ID3D11DeviceContext>& pContext)
     : CGameObject{ pDevice, pContext }

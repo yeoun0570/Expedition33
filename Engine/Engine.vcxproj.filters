@@ -127,6 +127,15 @@
     <Filter Include="01.Utility\04. GameObject\Camera">
       <UniqueIdentifier>{2f5250d0-2a61-49ba-b34b-6ab898c7733d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="01.Utility\09. Lights">
+      <UniqueIdentifier>{949b06ce-945d-4c82-93e3-3f16cd95307e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="01.Utility\09. Lights\Manager">
+      <UniqueIdentifier>{1e23c6ef-1242-4288-8032-5f4eca25c0e9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="01.Utility\03. Component\VIBuffer\Terrain">
+      <UniqueIdentifier>{b4142ce4-9ad4-493c-9417-ef46333dcf78}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Public\Engine_Defines.h">
@@ -243,6 +252,15 @@
     <ClInclude Include="public\Camera.h">
       <Filter>01.Utility\04. GameObject\Camera</Filter>
     </ClInclude>
+    <ClInclude Include="public\Light.h">
+      <Filter>01.Utility\09. Lights</Filter>
+    </ClInclude>
+    <ClInclude Include="public\Light_Manager.h">
+      <Filter>01.Utility\09. Lights\Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="public\VIBuffer_Terrain.h">
+      <Filter>01.Utility\03. Component\VIBuffer\Terrain</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Private\Timer_Manager.cpp">
@@ -337,6 +355,15 @@
     </ClCompile>
     <ClCompile Include="private\Camera.cpp">
       <Filter>01.Utility\04. GameObject\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="private\Light.cpp">
+      <Filter>01.Utility\09. Lights</Filter>
+    </ClCompile>
+    <ClCompile Include="private\Light_Manager.cpp">
+      <Filter>01.Utility\09. Lights\Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="private\VIBuffer_Terrain.cpp">
+      <Filter>01.Utility\03. Component\VIBuffer\Terrain</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

@@ -11,9 +11,14 @@ CLevel_GamePlay::CLevel_GamePlay(ComPtr<ID3D11Device>& pDevice, ComPtr<ID3D11Dev
 
 HRESULT CLevel_GamePlay::Initialize()
 {
+    if(FAILED(Ready_Lights()))
+        return E_FAIL;
+
     if (FAILED(Ready_Layer_Camera(TEXT("Layer_Camera"))))
         return E_FAIL;
 
+    if (FAILED(Ready_Layer_BackGround(TEXT("Layer_BackGround"))))
+        return E_FAIL;
 
     if(FAILED(Ready_Layer_Characters(TEXT("Layer_Characters"))))
         return E_FAIL;
@@ -30,12 +35,35 @@ HRESULT CLevel_GamePlay::Render()
 	return S_OK;
 }
 
+HRESULT CLevel_GamePlay::Ready_Lights()
+{
+    LIGHT_DESC  LightDesc =
+    {
+        .vDirection = float4_t(1.f, - 1.f, 1.f, 0.f),
+        .vDiffuse = float4_t(1.f, 0.f, 0.f, 1.f),
+    };
+
+    if (FAILED(CGameInstance::Get().Add_Light(LIGHT::DIRECTIONAL, LightDesc)))
+        return E_FAIL;
+
+    return S_OK;
+}
+
 HRESULT CLevel_GamePlay::Ready_Layer_Characters(const wstring_t& strLayerTag)
 {
     CVerso::VERSO_DESC VersoDesc{};
 
     if(FAILED(CGameInstance::Get().Add_GameObject(ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_Verso"),
                                                   ETOUI(LEVEL::GAMEPLAY), strLayerTag, &VersoDesc)))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT CLevel_GamePlay::Ready_Layer_BackGround(const wstring_t& strLayerTag)
+{
+    if (FAILED(CGameInstance::Get().Add_GameObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Terrain"),
+        ETOUI(LEVEL::GAMEPLAY), strLayerTag)))
         return E_FAIL;
 
     return S_OK;

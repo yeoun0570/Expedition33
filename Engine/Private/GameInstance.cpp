@@ -48,6 +48,10 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, _Out_ Co
     if (m_pSamplerState_Manager == nullptr)
         return E_FAIL;
 
+    m_pLight_Manager = CLight_Manager::Create(pDevice, pContext);
+    if (m_pLight_Manager == nullptr)
+        return E_FAIL;
+
     return S_OK;
 }
 
@@ -86,10 +90,10 @@ HRESULT CGameInstance::Draw_Begin(const float4_t* pClearColor)
     if (FAILED(m_pPipeline->Bind_VertexShader(ETOUI(V_SLOT::FRAME))))
         return E_FAIL;
 
-    if (FAILED(m_pSamplerState_Manager->Bind_PixelShader(g_strLinearSamplerTag, ETOUI(P_SLOT::LINEAR_SAMPLER))))
+    if (FAILED(m_pSamplerState_Manager->Bind_PixelShader(g_strLinearSamplerTag, ETOUI(P_SAMPLER_SLOT::LINEAR_SAMPLER))))
         return E_FAIL;
 
-    if (FAILED(m_pSamplerState_Manager->Bind_PixelShader(g_strPointSamplerTag, ETOUI(P_SLOT::POINT_SAMPLER))))
+    if (FAILED(m_pSamplerState_Manager->Bind_PixelShader(g_strPointSamplerTag, ETOUI(P_SAMPLER_SLOT::POINT_SAMPLER))))
         return E_FAIL;
 
     return S_OK;
@@ -291,6 +295,25 @@ int32_t CGameInstance::Get_DIMouseMove(DIMM eMouseState)
 
 #pragma endregion
 
+#pragma region LIGHT_MANAGER
+HRESULT CGameInstance::Add_Light(LIGHT eType, const LIGHT_DESC& LightDesc)
+{
+    return m_pLight_Manager->Add_Light(eType, LightDesc);
+}
+
+HRESULT CGameInstance::Bind_Light_VertexShader(uint32_t iIndex, uint32_t iSlot)
+{
+    return m_pLight_Manager->Bind_VertexShader(iIndex, iSlot);
+}
+
+HRESULT CGameInstance::Bind_Light_PixelShader(uint32_t iIndex, uint32_t iSlot)
+{
+    return m_pLight_Manager->Bind_PixelShader(iIndex, iSlot);
+}
+
+
+#pragma endregion
+
 void CGameInstance::Release_Engine()
 {
     m_pSamplerState_Manager.reset();
@@ -299,6 +322,8 @@ void CGameInstance::Release_Engine()
     m_pModel_Manager.reset();
     m_pPrototype_Manager.reset();
     m_pObject_Manager.reset();
+    m_pLight_Manager.reset();
+
     m_pRenderer.reset();
     m_pPipeline.reset();
 
