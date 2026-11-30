@@ -15,12 +15,7 @@ namespace Engine
 	}ENGINE_DESC;
 
 
-	/* 정점/픽셀 셰이더에 적용할 구조체 설정 */
-	typedef struct tagVertexColor
-	{
-		float3_t vPosition;
-		float4_t vColor;
-	} VTXCOL;
+	/* 정점/픽셀 셰이더에 적용할 상수 버퍼용 구조체 설정 */
 
 	typedef struct tagVertexPositionTexcoord
 	{
@@ -104,7 +99,7 @@ namespace Engine
 	}PIPELINE_DESC;
 
 
-	/* 조명 연산을 위한 구조체 설정 */
+	/* 조명 연산을 위한 상수 버퍼용 구조체 설정 */
 	typedef struct tagLightDesc
 	{
 		float4_t	vDirection;
@@ -115,6 +110,17 @@ namespace Engine
 		float4_t	vAmbient;
 		float4_t	vSpecular;
 	}LIGHT_DESC;
+
+
+
+	/* 재질 텍스처 상수 버퍼용 구조체 */
+	typedef struct tagMaterialDesc
+	{
+		float4_t	vDiffuseColor;		// 텍스처 색에 곱할 색
+		float2_t	vUVTiling;			// 텍스처 반복 횟수
+		uint32_t	iNumTextures;		// 사용하는 텍스처(레이어) 수
+		f32_t		fPadding;			// 16바이트 맞춤
+	}MATERIAL_DESC;
 
 
 

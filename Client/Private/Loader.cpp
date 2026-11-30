@@ -101,14 +101,19 @@ HRESULT CLoader::Loading_For_LogoLV()
 
 HRESULT CLoader::Loading_For_GamePlayLV()
 {
-    /* For.Prototype_Component_Texture_Terrain */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Terrain"),
-        CTexture::Create(m_pDevice, m_pContext, TEXT("Bin/Resources/Textures/Terrain/Tile0.jpg"), 1))))
+    /* For.Prototype_Component_Texture_Gestral */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Gestral"),
+        CTexture::Create(m_pDevice, m_pContext, TEXT("Bin/Resources/Textures/Terrain/Gestral/Textures/Layer%d.dds"), 4))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Texture_Gestral_Mask */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Gestral_Mask"),
+        CTexture::Create(m_pDevice, m_pContext, TEXT("Bin/Resources/Textures/Terrain/Gestral/Splat_Mask.dds")))))
         return E_FAIL;
 
     /* For.Prototype_Component_VIBuffer_Terrain */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VIBuffer_Terrain"),
-        CVIBuffer_Terrain::Create(m_pDevice, m_pContext, TEXT("Bin/Resources/Textures/Terrain/Height.bmp")))))
+        CVIBuffer_Terrain::Create(m_pDevice, m_pContext, TEXT("Bin/Resources/Textures/Terrain/Gestral/Height_Quarter.bmp"), 0.8f, 0.0879534f))))
         return E_FAIL;
 
 

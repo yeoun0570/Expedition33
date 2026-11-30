@@ -13,3 +13,12 @@ cbuffer LightBuffer : register(b0)
     float4 g_vLightAmbient;
     float4 g_vLightSpecular;
 };
+
+
+cbuffer MaterialBuffer : register(b1)
+{
+    float4 g_vMtrlDiffuseColor;
+    float2 g_vUVTiling;
+    uint g_iNumTextures;
+    float g_fMtrlPadding;
+};

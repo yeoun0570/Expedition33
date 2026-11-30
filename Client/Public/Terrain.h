@@ -16,7 +16,7 @@ class CTerrain final : public CGameObject
 public:
 	typedef struct tagTerrainDesc : public CGameObject::GAMEOBJECT_DESC
 	{
-
+		MATERIAL_DESC   MaterialDesc = {};      // 레이어 수, 반복 값 등 재질 값
 	}TERRAIN_DESC;
 private:
 	CTerrain(const ComPtr<ID3D11Device>& pDevice, const ComPtr<ID3D11DeviceContext>& pContext);
@@ -32,9 +32,12 @@ public:
 	virtual HRESULT Render() override;
 
 private:
-	shared_ptr<CTexture>			m_pTextureCom = { nullptr };
-	shared_ptr<CVIBuffer_Terrain>	m_pVIBufferCom = { nullptr };
-	shared_ptr<CShader>				m_pShaderCom[ETOUI(SHADER::END)] = { nullptr };
+	MATERIAL_DESC							m_MaterialDesc = {};
+	shared_ptr<class CConstantBuffer>		m_pCB = { nullptr };
+	shared_ptr<CTexture>					m_pLayerTextureCom = { nullptr };
+	shared_ptr<CTexture>					m_pMaskTextureCom = { nullptr };
+	shared_ptr<CVIBuffer_Terrain>			m_pVIBufferCom = { nullptr };
+	shared_ptr<CShader>						m_pShaderCom[ETOUI(SHADER::END)] = { nullptr };
 
 
 private:

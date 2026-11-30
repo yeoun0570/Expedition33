@@ -15,7 +15,7 @@ namespace Engine
 
 	enum class P_SAMPLER_SLOT { LINEAR_SAMPLER, POINT_SAMPLER };
 
-	enum class P_CB_SLOT { LIGHT, END };
+	enum class P_CB_SLOT { LIGHT, MATERIAL, END };
 
 	enum class LIGHT { DIRECTIONAL, POINT, END };
 

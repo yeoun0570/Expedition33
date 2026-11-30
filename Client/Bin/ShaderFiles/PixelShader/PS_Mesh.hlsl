@@ -1,4 +1,4 @@
-texture2D g_Texture : register(t0);
+texture2D g_DiffuseTexture[1] : register(t0);
 sampler g_LinearSampler : register(s0);
 
 struct Pixel_In
@@ -22,7 +22,7 @@ Pixel_Out main(Pixel_In In)
     Out.vColor = float4(vNormal * 0.5f + 0.5f, 1.f);
 
     // 텍스처 연결 후 사용
-    // Out.vColor = g_Texture.Sample(g_LinearSampler, In.vTexcoord);
+    // Out.vColor = g_DiffuseTexture.Sample(g_LinearSampler, In.vTexcoord);
     
     return Out;
 }

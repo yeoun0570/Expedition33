@@ -1,6 +1,7 @@
 #include "Terrain.h"
 
 #include "GameInstance.h"
+#include "ConstantBuffer.h"
 
 CTerrain::CTerrain(const ComPtr<ID3D11Device>& pDevice, const ComPtr<ID3D11DeviceContext>& pContext)
 	: CGameObject{ pDevice, pContext }
@@ -17,7 +18,17 @@ HRESULT CTerrain::Initialize_Prototype()
 
 HRESULT CTerrain::Initialize(void* pArg)
 {
+	if (nullptr == pArg)
+		return E_FAIL;
+
 	if (FAILED(__super::Initialize(pArg)))
+		return E_FAIL;
+
+	const TERRAIN_DESC& Desc = *static_cast<TERRAIN_DESC*>(pArg);
+	m_MaterialDesc = Desc.MaterialDesc;
+
+	m_pCB = CConstantBuffer::Create(m_pDevice.Get(), m_pContext.Get(), &m_MaterialDesc, sizeof m_MaterialDesc);
+	if (nullptr == m_pCB)
 		return E_FAIL;
 
 	if (FAILED(Ready_Components()))
@@ -65,8 +76,12 @@ HRESULT CTerrain::Render()
 
 HRESULT CTerrain::Ready_Components()
 {
-	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Terrain"),
-		TEXT("Com_Texture"), m_pTextureCom)))
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Gestral"),
+		TEXT("Com_LayerTexture"), m_pLayerTextureCom)))
+		return E_FAIL;
+
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Gestral_Mask"),
+		TEXT("Com_MaskTexture"), m_pMaskTextureCom)))
 		return E_FAIL;
 
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VIBuffer_Terrain"),
@@ -92,7 +107,13 @@ HRESULT CTerrain::Bind_Shader_Resources()
 	if (FAILED(m_pTransformCom->Bind_VertexShader(0)))
 		return E_FAIL;
 
-	if (FAILED(m_pTextureCom->Bind_PixelShader(0)))
+	if (FAILED(m_pLayerTextureCom->Bind_PixelShader(0)))
+		return E_FAIL;
+
+	if (FAILED(m_pMaskTextureCom->Bind_PixelShader(4)))
+		return E_FAIL;
+
+	if (FAILED(m_pCB->Bind_PixelShader(ETOUI(P_CB_SLOT::MATERIAL))))
 		return E_FAIL;
 
 	if (FAILED(CGameInstance::Get().Bind_Light_PixelShader(0, ETOUI(P_CB_SLOT::LIGHT))))
