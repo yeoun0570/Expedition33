@@ -53,7 +53,7 @@ private:
 
 
 	shared_ptr<class CConstantBuffer>	m_pCB = { nullptr };
-	uint32_t							m_iMaxBones{ 1024 };
+	static constexpr uint32_t			m_iMaxBones{ 1024 };
 	vector<float4x4_t>					m_BoneMatrices;			// 올리기 전 계산용 배열
 
 private:

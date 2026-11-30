@@ -78,7 +78,7 @@ HRESULT CBackGround::Render()
 HRESULT CBackGround::Ready_Components()
 {
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::LOGO), TEXT("Prototype_Component_Texture_BackGround"),
-		TEXT("Com_Texture"), m_pTextureCom)))
+		TEXT("Com_Texture"), m_pLayerTextureCom)))
 		return E_FAIL;
 
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_VIBuffer_Rect"),
@@ -104,7 +104,7 @@ HRESULT CBackGround::Bind_Shader_Resources()
 	if (FAILED(m_pTransformCom->Bind_VertexShader(0)))
 		return E_FAIL;
 
-	if (FAILED(m_pTextureCom->Bind_PixelShader(0)))
+	if (FAILED(m_pLayerTextureCom->Bind_PixelShader(0)))
 		return E_FAIL;
 
 	if (FAILED(m_pVIBufferCom->Begin()))

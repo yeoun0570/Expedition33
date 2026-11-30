@@ -9,6 +9,8 @@ CVerso::CVerso(const ComPtr<ID3D11Device>& pDevice, const ComPtr<ID3D11DeviceCon
 
 HRESULT CVerso::Initialize_Prototype()
 {
+    uint64_t iStart = GetTickCount64();
+
 #pragma region 몸체 등록
 
     const char* pFilePath = "./Bin/Resources/Models/Characters/Verso/Outfits/Default.fbx";
@@ -21,6 +23,12 @@ HRESULT CVerso::Initialize_Prototype()
         return E_FAIL;
     }
 
+    {
+        char_t szLog[128]{};
+        sprintf_s(szLog, "[Time] %s : %llu ms\n", pFilePath, GetTickCount64() - iStart);
+        OutputDebugStringA(szLog);
+    }
+
     pFilePath = "./Bin/Resources/Models/Characters/Verso/Outfits/BikiniB.fbx";
 
     if (FAILED(CGameInstance::Get().Add_Model(ETOUI(LEVEL::STATIC), TEXT("Prototype_Verso_Body_BikniB_Model"), pFilePath)))
@@ -29,6 +37,12 @@ HRESULT CVerso::Initialize_Prototype()
         MSG_BOX("베르소 비키니 몸통 모델 등록에 실패했습니다.");
 #endif
         return E_FAIL;
+    }
+
+    {
+        char_t szLog[128]{};
+        sprintf_s(szLog, "[Time] %s : %llu ms\n", pFilePath, GetTickCount64() - iStart);
+        OutputDebugStringA(szLog);
     }
 
 
@@ -50,6 +64,12 @@ HRESULT CVerso::Initialize_Prototype()
         return E_FAIL;
     }
 
+    {
+        char_t szLog[128]{};
+        sprintf_s(szLog, "[Time] %s : %llu ms\n", pFilePath, GetTickCount64() - iStart);
+        OutputDebugStringA(szLog);
+    }
+
 #ifdef _DEBUG
     MSG_BOX("베르소 얼굴 모델 등록에 성공했습니다.");
 #endif
@@ -68,6 +88,12 @@ HRESULT CVerso::Initialize_Prototype()
         return E_FAIL;
     }
 
+    {
+        char_t szLog[128]{};
+        sprintf_s(szLog, "[Time] %s : %llu ms\n", pFilePath, GetTickCount64() - iStart);
+        OutputDebugStringA(szLog);
+    }
+
     pFilePath = "./Bin/Resources/Models/Characters/Verso/Animations/Verso_Skill_Decimate.fbx";
 
     if (FAILED(CGameInstance::Get().Add_Animation(ETOUI(LEVEL::STATIC), TEXT("Verso_Skill_Decimate"), pFilePath)))
@@ -76,6 +102,12 @@ HRESULT CVerso::Initialize_Prototype()
         MSG_BOX("베르소 Skill_Decimate 애니메이션 등록에 실패했습니다.");
 #endif
         return E_FAIL;
+    }
+
+    {
+        char_t szLog[128]{};
+        sprintf_s(szLog, "[Time] %s : %llu ms\n", pFilePath, GetTickCount64() - iStart);
+        OutputDebugStringA(szLog);
     }
 
 #pragma endregion

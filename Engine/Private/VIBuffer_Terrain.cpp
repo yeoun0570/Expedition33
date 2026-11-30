@@ -5,7 +5,7 @@ CVIBuffer_Terrain::CVIBuffer_Terrain(const ComPtr<ID3D11Device>& pDevice, const 
 {
 }
 
-HRESULT CVIBuffer_Terrain::Initialize_Prototype(const wchar_t* pHeightMapFilePath)
+HRESULT CVIBuffer_Terrain::Initialize_Prototype(const wchar_t* pHeightMapFilePath, f32_t fInterval, f32_t fHeightScale)
 {
     BITMAPFILEHEADER            fh = {};
     BITMAPINFOHEADER            ih = {};
@@ -63,7 +63,7 @@ HRESULT CVIBuffer_Terrain::Initialize_Prototype(const wchar_t* pHeightMapFilePat
                              */
 
 
-            pVertices[iIndex].vPosition = float3_t(j, (pPixel[iIndex] & 0x000000ff) / 10.f, i);
+            pVertices[iIndex].vPosition = float3_t(j * fInterval, (pPixel[iIndex] & 0x000000ff) * fHeightScale, i * fInterval);
             pVertices[iIndex].vNormal = float3_t(0.f, 0.f, 0.f);
             pVertices[iIndex].vTexcoord = float2_t(j / (m_iNumVerticesX - 1.f), i / (m_iNumVerticesZ - 1.f));
         }
@@ -168,11 +168,11 @@ HRESULT CVIBuffer_Terrain::Initialize(void* pArg)
     return S_OK;
 }
 
-shared_ptr<CVIBuffer_Terrain> CVIBuffer_Terrain::Create(const ComPtr<ID3D11Device>& pDevice, const ComPtr<ID3D11DeviceContext>& pContext, const wchar_t* pHeightMapFilePath)
+shared_ptr<CVIBuffer_Terrain> CVIBuffer_Terrain::Create(const ComPtr<ID3D11Device>& pDevice, const ComPtr<ID3D11DeviceContext>& pContext, const wchar_t* pHeightMapFilePath, f32_t fInterval, f32_t fHeightScale)
 {
     auto    pInstance = shared_ptr<CVIBuffer_Terrain>(new CVIBuffer_Terrain(pDevice, pContext));
 
-    if (FAILED(pInstance->Initialize_Prototype(pHeightMapFilePath)))
+    if (FAILED(pInstance->Initialize_Prototype(pHeightMapFilePath, fInterval, fHeightScale)))
     {
         MSG_BOX("Failed to Created : CVIBuffer_Terrain");
         pInstance.reset();

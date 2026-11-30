@@ -34,7 +34,7 @@ public:
 private:
 	float4_t			m_vColor = {};
 
-	shared_ptr<CTexture>		m_pTextureCom = { nullptr };
+	shared_ptr<CTexture>		m_pLayerTextureCom = { nullptr };
 	shared_ptr<CVIBuffer_Rect>	m_pVIBufferCom = { nullptr };
 	shared_ptr<CShader>			m_pShaderCom[ETOUI(SHADER::END)] = { nullptr };
 
