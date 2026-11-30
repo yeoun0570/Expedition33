@@ -28,6 +28,7 @@ public:
 
 private:
 	shared_ptr<CModel>	m_pAssembleModelCom = { nullptr };
+	shared_ptr<CModel>	m_pCurBodyModelCom = { nullptr };
 	shared_ptr<CModel>	m_pDefaultBodyModelCom = { nullptr };
 	shared_ptr<CModel>	m_pBikiniBBodyModelCom = { nullptr };
 	shared_ptr<CModel>	m_pFaceModelCom = { nullptr };
@@ -38,9 +39,10 @@ private:
 
 private:
 	HRESULT Ready_Components();
-	HRESULT Change_Body(const shared_ptr<CModel>& pBodyModel);
+	HRESULT Change_Parts(const shared_ptr<CModel>& pBodyModel);
 
 	HRESULT Bind_Shader_Resources();
+	HRESULT Render_Model(const shared_ptr<CModel>& pModel);
 	HRESULT Release_Shader_Resources();
 
 public:

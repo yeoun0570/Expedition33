@@ -60,6 +60,7 @@ void CGameInstance::Update_Engine(f32_t fTimeDelta)
     m_pObject_Manager->Late_Update(fTimeDelta);
 
     m_pLevel_Manager->Update(fTimeDelta);
+    m_pPipeline->Update();
 }
 
 HRESULT CGameInstance::Clear_Resources(uint32_t iClearLevelIndex)

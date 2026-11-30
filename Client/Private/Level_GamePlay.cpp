@@ -45,16 +45,16 @@ HRESULT CLevel_GamePlay::Ready_Layer_Camera(const wstring_t& strLayerTag)
 {
     CCamera_Free::CAMERA_FREE_DESC CameraFreeDesc{};
 
-    CameraFreeDesc.vEye = float3_t(0.f, 20.f, -10.f);
-    CameraFreeDesc.vAt = float3_t(0.f, 0.f, 0.f);
+    CameraFreeDesc.vEye = float3_t(0.f, 1.5f, -3.f);
+    CameraFreeDesc.vAt = float3_t(0.f, 1.f, 0.f);
     CameraFreeDesc.fFovy = 65.f;
     CameraFreeDesc.fNear = 0.1f;
     CameraFreeDesc.fFar = 1000.f;
-    CameraFreeDesc.fMouseSensor = 0.05f;
-    CameraFreeDesc.fSpeedPerSec = 20.f;
+    CameraFreeDesc.fMouseSensor = 0.002f;
+    CameraFreeDesc.fSpeedPerSec = 2.f;
     CameraFreeDesc.fRotationDegreePerSec = 180.f;
 
-    if (FAILED(CGameInstance::Get().Add_GameObject(ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_Camera_Free"),
+    if (FAILED(CGameInstance::Get().Add_GameObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Camera_Free"),
                                                    ETOUI(LEVEL::GAMEPLAY), strLayerTag, &CameraFreeDesc)))
         return E_FAIL;
 

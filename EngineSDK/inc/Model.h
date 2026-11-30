@@ -7,7 +7,7 @@
 
 NS_BEGIN(Engine)
 
-class CModel final : public CComponent
+class ENGINE_DLL CModel final : public CComponent
 {
 private:
 	CModel(const ComPtr<ID3D11Device>& pDevice, const ComPtr<ID3D11DeviceContext>& pContext);
@@ -18,14 +18,20 @@ public:
 public:
 	HRESULT Initialize_Prototype(const vector<MESH_DATA>& MeshDatas,const vector<FBX_NODE_DATA>& NodeDatas, const map<string, string>& JointMap);
 	HRESULT Initialize(void* pArg) override;
-	void	Render();
+	HRESULT Render(uint32_t iMeshIndex);
 	HRESULT Assemble(const CModel& SourceModel, const map<wstring_t, shared_ptr<CModel>>& PartModels);
 	HRESULT Set_Animation(const shared_ptr<FBX_ANIM_DATA>& pAnimData);
 	HRESULT Play_Animation(f64_t fTimeDelta);
+	
 
 	const vector<FBX_NODE_DATA>& Get_NodeDatas() const
 	{
 		return m_NodeDatas;
+	}
+
+	const uint32_t Get_NumMeshes() const
+	{
+		return static_cast<uint32_t>(m_Meshes.size());
 	}
 
 private:

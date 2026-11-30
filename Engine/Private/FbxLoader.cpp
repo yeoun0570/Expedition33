@@ -111,6 +111,12 @@ HRESULT CFbxLoader::Load_Model(const char* pFilePath)
 	// 변환된 메시를 대상으로 개수 확인과 데이터 추출
 	const int iMeshCount = pScene->GetSrcObjectCount<FbxMesh>();
 
+#ifdef _DEBUG
+	char_t szLog[64]{};
+	sprintf_s(szLog, "[MeshCount] %d\n", iMeshCount);
+	OutputDebugStringA(szLog);
+#endif
+
 	if (iMeshCount == 0)
 	{
 		MSG_BOX("FBX 파일에 메시가 없습니다.");

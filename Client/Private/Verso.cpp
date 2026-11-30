@@ -95,6 +95,9 @@ HRESULT CVerso::Initialize(void* pArg)
     if (FAILED(Ready_Components()))
         return E_FAIL;
 
+    // 언리얼은 z축이 위, y축은 -y축이라서 정상적으로 맞추게 하기위한 작업(임시용)
+    m_pTransformCom->Rotation(-90.f, 180.f, 0.f);
+
     return S_OK;
 }
 
@@ -123,27 +126,12 @@ void CVerso::Update(const f32_t fTimeDelta)
     }
 #endif
 
-
-#pragma region 임시 카메라(뷰, 투영 행렬 설정)
-    // 카메라 클래스가 생기기 전까지 임시로 사용
-    // 월드는 CTransform이 맡으므로 뷰·투영만 파이프라인에 넣는다.
-    CGameInstance::Get().Set_Transform(D3DTS::VIEW, XMMatrixLookAtLH(
-        XMVectorSet(0.f, -3.f, 1.f, 1.f),   // 카메라 위치
-        XMVectorSet(0.f, 0.f, 1.f, 1.f),    // 바라보는 곳
-        XMVectorSet(0.f, 0.f, 1.f, 0.f)));  // 위쪽 방향: +Z
-
-    CGameInstance::Get().Set_Transform(D3DTS::PROJ, XMMatrixPerspectiveFovLH(
-        XMConvertToRadians(60.f),
-        static_cast<f32_t>(g_iWinSizeX) / static_cast<f32_t>(g_iWinSizeY),
-        0.1f, 10000.f));
-#pragma endregion
-
 #pragma region 몸체 변경
     if (GetKeyState('1') & 0x8000)
-        Change_Body(m_pDefaultBodyModelCom);
+        Change_Parts(m_pDefaultBodyModelCom);
 
     else if (GetKeyState('2') & 0x8000)
-        Change_Body(m_pBikiniBBodyModelCom);
+        Change_Parts(m_pBikiniBBodyModelCom);
 
 #pragma endregion
 
@@ -186,6 +174,12 @@ HRESULT CVerso::Render()
     if (FAILED(Bind_Shader_Resources()))
         return E_FAIL;
 
+    if (FAILED(Render_Model(m_pCurBodyModelCom)))
+        return E_FAIL;
+
+    if (FAILED(Render_Model(m_pFaceModelCom)))
+        return E_FAIL;
+
     if (FAILED(Release_Shader_Resources()))
         return E_FAIL;
 
@@ -218,13 +212,13 @@ HRESULT CVerso::Ready_Components()
     // 첫 몸체 및 애니메이션 설정
     m_strAnimTag = TEXT("Verso_Idle_Base");
 
-    if (FAILED(Change_Body(m_pDefaultBodyModelCom)))
+    if (FAILED(Change_Parts(m_pDefaultBodyModelCom)))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CVerso::Change_Body(const shared_ptr<CModel>& pBodyModel)
+HRESULT CVerso::Change_Parts(const shared_ptr<CModel>& pBodyModel)
 {
     if (nullptr == pBodyModel)
         return E_FAIL;
@@ -246,6 +240,7 @@ HRESULT CVerso::Change_Body(const shared_ptr<CModel>& pBodyModel)
     if (FAILED(CGameInstance::Get().Set_Animation(ETOUI(LEVEL::STATIC), m_pAssembleModelCom, m_strAnimTag)))
         return E_FAIL;
     
+    m_pCurBodyModelCom = pBodyModel;
     
     return S_OK;
 }
@@ -257,6 +252,20 @@ HRESULT CVerso::Bind_Shader_Resources()
 
     if (FAILED(m_pTransformCom->Bind_VertexShader(0)))
         return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT CVerso::Render_Model(const shared_ptr<CModel>& pModel)
+{
+    if (nullptr == pModel)
+        return E_FAIL;
+
+    for (uint32_t i = 0; i < pModel->Get_NumMeshes(); ++i)
+    {
+        if (FAILED(pModel->Render(i)))
+            return E_FAIL;
+    }
 
     return S_OK;
 }

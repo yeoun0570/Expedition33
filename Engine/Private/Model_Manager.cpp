@@ -103,17 +103,6 @@ HRESULT CModel_Manager::Add_Model(const wstring_t& strModelTag, const char* pFil
 	return S_OK;
 }
 
-HRESULT CModel_Manager::Render_Model(uint32_t iModelLevelIndex, const wstring_t& strModelTag)
-{
-	auto	pModel = Find_Model(iModelLevelIndex, strModelTag);
-	if (nullptr == pModel)
-		return E_FAIL;
-	
-	pModel->Render();
-
-	return S_OK;
-}
-
 HRESULT CModel_Manager::Assemble_Model(const shared_ptr<CModel>& pSourceModel, const map<wstring_t, shared_ptr<CModel>>& PartModels, shared_ptr<CModel>& pOut)
 {
 	if (nullptr == pSourceModel)

@@ -117,7 +117,7 @@ void CTransform::Turn(fvector_t vAxis, const f32_t fTimeDelta)
 	vector_t        vUp = Get_State(STATE::UP);
 	vector_t        vLook = Get_State(STATE::LOOK);
 
-	matrix_t RotationMatrix = XMMatrixRotationAxis(vAxis, m_fRotationPerSec + fTimeDelta);
+	matrix_t RotationMatrix = XMMatrixRotationAxis(vAxis, m_fRotationPerSec * fTimeDelta);
 
 	Set_State(STATE::RIGHT, XMVector3TransformNormal(vRight, RotationMatrix));
 	Set_State(STATE::UP, XMVector3TransformNormal(vUp, RotationMatrix));
@@ -146,7 +146,7 @@ void CTransform::LookAt(fvector_t vAt)
 	vector_t vPosition = Get_State(STATE::POSITION);
 
 	vector_t		vLook = vAt - vPosition;
-	vector_t		vRight = XMVector3Cross(vLook, XMVectorSet(0.f, 1.f, 0.f, 0.f));
+	vector_t		vRight = XMVector3Cross(XMVectorSet(0.f, 1.f, 0.f, 0.f), vLook);
 	vector_t		vUp = XMVector3Cross(vLook, vRight);
 
 	float3_t		vScaled = Get_Scale();

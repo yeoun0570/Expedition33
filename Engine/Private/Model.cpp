@@ -34,6 +34,33 @@ HRESULT CModel::Initialize_Prototype(const vector<MESH_DATA>& MeshDatas, const v
 
     m_NodeDatas = NodeDatas;
     m_MeshDatas = MeshDatas;
+
+#ifdef _DEBUG
+    if (!MeshDatas.empty())
+    {
+        float3_t vMin{ FLT_MAX, FLT_MAX, FLT_MAX }, vMax{ -FLT_MAX, -FLT_MAX, -FLT_MAX };
+
+        for (const auto& MeshData : MeshDatas)
+        {
+            for (const auto& Vertex : MeshData.Verticles)
+            {
+                vMin.x = (std::min)(vMin.x, Vertex.vPosition.x);
+                vMin.y = (std::min)(vMin.y, Vertex.vPosition.y);
+                vMin.z = (std::min)(vMin.z, Vertex.vPosition.z);
+
+                vMax.x = (std::max)(vMax.x, Vertex.vPosition.x);
+                vMax.y = (std::max)(vMax.y, Vertex.vPosition.y);
+                vMax.z = (std::max)(vMax.z, Vertex.vPosition.z);
+            }
+        }
+
+        char_t szLog[256]{};
+        sprintf_s(szLog, "[Bounds] Min(%.2f, %.2f, %.2f) Max(%.2f, %.2f, %.2f)\n",
+            vMin.x, vMin.y, vMin.z, vMax.x, vMax.y, vMax.z);
+        OutputDebugStringA(szLog);
+    }
+#endif
+
     m_JointMap = JointMap;
 
     /* 노드와 클러스터 연결 */
@@ -113,21 +140,16 @@ HRESULT CModel::Initialize(void* pArg)
     return S_OK;
 }
 
-void CModel::Render()
+HRESULT CModel::Render(uint32_t iMeshIndex)
 {
-    for (const auto& pMesh : m_Meshes)
-    {
-        pMesh->Begin();
-        pMesh->Render();
-        pMesh->End();
-    }
+    if (iMeshIndex >= m_Meshes.size() || nullptr == m_Meshes[iMeshIndex])
+        return E_FAIL;
 
-    // 전체 모델이 보관한 파츠들을 차례대로 그린다.
-    for (const auto& Part : m_Parts)
-    {
-        // 이름은 first, 해당 파츠의 모델은 second에 들어 있다.
-        Part.second->Render();
-    }
+    m_Meshes[iMeshIndex]->Begin();
+    m_Meshes[iMeshIndex]->Render();
+    m_Meshes[iMeshIndex]->End();
+
+    return S_OK;
 }
 
 HRESULT CModel::Assemble(const CModel& SourceModel,const map<wstring_t, shared_ptr<CModel>>& PartModels)
