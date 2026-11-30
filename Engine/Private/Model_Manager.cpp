@@ -67,39 +67,6 @@ HRESULT CModel_Manager::Add_Model(const wstring_t& strModelTag, const char* pFil
 	// 해당 모델을 관리하기 위해 map에 저장
 	m_pModels[iModelLevelIndex].emplace(strModelTag, pModel);
 
-
-#ifdef _DEBUG
-	{
-		// [임시] FBX 옆의 같은 이름 JSON 읽기 시험 (예: Faces/Default.fbx → Faces/Default.fbx.json)
-		const string strJsonPath = string(pFilePath) + ".json";
-
-		ifstream File(strJsonPath);
-		if (File.is_open())
-		{
-			const nlohmann::json Json = nlohmann::json::parse(File, nullptr, false);	// false: 문법 오류여도 예외 대신 discarded 값
-
-			if (!Json.is_discarded() && Json.contains("jointMapping"))
-			{
-				const auto& JointMapping = Json["jointMapping"];
-
-				char_t szLog[256]{};
-				sprintf_s(szLog, "[Json] %s : jointMapping %zu개\n", strJsonPath.c_str(), JointMapping.size());
-				OutputDebugStringA(szLog);
-
-				// 처음 3개만 찍어 보기
-				for (size_t i = 0; i < JointMapping.size() && i < 3; ++i)
-				{
-					const string strJoint = JointMapping[i].value("joint", "");
-					const string strFrom = JointMapping[i].value("copyWorldFrom", "");
-
-					sprintf_s(szLog, "    %s -> %s\n", strJoint.c_str(), strFrom.c_str());
-					OutputDebugStringA(szLog);
-				}
-			}
-		}
-	}
-#endif
-
 	return S_OK;
 }
 

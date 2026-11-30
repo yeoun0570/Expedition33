@@ -11,7 +11,7 @@ namespace Engine
 
 	enum class D3DTS { VIEW, PROJ, END };
 
-	enum class V_SLOT { OBJECT, FRAME, END };
+	enum class V_SLOT { OBJECT, FRAME, BONE, END };
 
 	enum class P_SAMPLER_SLOT { LINEAR_SAMPLER, POINT_SAMPLER };
 

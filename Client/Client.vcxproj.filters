@@ -170,5 +170,8 @@
     <FxCompile Include="Bin\ShaderFiles\VertexShader\VS_PosNorTex.hlsl">
       <Filter>97. ShaderFiles\Vertex</Filter>
     </FxCompile>
+    <FxCompile Include="Bin\ShaderFiles\VertexShader\VS_AnimMesh.hlsl">
+      <Filter>97. ShaderFiles\Vertex</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>

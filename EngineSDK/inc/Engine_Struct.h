@@ -74,10 +74,24 @@ namespace Engine
 	{
 		float3_t		vPosition;			// 위치
 		float2_t		vTexCoord;			// UV
-		float3_t		vNormal;			// 면이 바라보는 방향
-		float3_t		vTangent;			// 노멀맵
-		uint32_t		vBlendIndices[4];	// 이 정점을 움직이는 뼈 번호(최대 4개)
-		float4_t		vBlendWeights;		// 뼈별 가중치
+		float3_t		vNormal;			// 표면이 바라보는 방향
+		float3_t		vTangent;			// 노멀맵용
+		uint32_t		iBlendIndices[8];	// 영향을 주는 뼈 번호 (최대 8개)
+		f32_t			fBlendWeights[8];	// 각 뼈의 가중치 (합 = 1)
+
+		static const uint32_t iNumElements = { 8 };
+
+		static constexpr D3D11_INPUT_ELEMENT_DESC    Elements[8] =
+		{
+			{ "POSITION",     0, DXGI_FORMAT_R32G32B32_FLOAT,    0,  0, D3D11_INPUT_PER_VERTEX_DATA, 0 },	// float3 12
+			{ "TEXCOORD",     0, DXGI_FORMAT_R32G32_FLOAT,       0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },	// float2 8
+			{ "NORMAL",       0, DXGI_FORMAT_R32G32B32_FLOAT,    0, 20, D3D11_INPUT_PER_VERTEX_DATA, 0 },	// float3 12
+			{ "TANGENT",      0, DXGI_FORMAT_R32G32B32_FLOAT,    0, 32, D3D11_INPUT_PER_VERTEX_DATA, 0 },	// float3 12
+			{ "BLENDINDICES", 0, DXGI_FORMAT_R32G32B32A32_UINT,  0, 44, D3D11_INPUT_PER_VERTEX_DATA, 0 },	// 뼈 0~3
+			{ "BLENDINDICES", 1, DXGI_FORMAT_R32G32B32A32_UINT,  0, 60, D3D11_INPUT_PER_VERTEX_DATA, 0 },	// 뼈 4~7
+			{ "BLENDWEIGHT",  0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 76, D3D11_INPUT_PER_VERTEX_DATA, 0 },	// 가중치 0~3
+			{ "BLENDWEIGHT",  1, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 92, D3D11_INPUT_PER_VERTEX_DATA, 0 },	// 가중치 4~7
+		};
 	}VTXANIMMESH;
 
 	typedef struct tagPipelineDesc
@@ -125,6 +139,7 @@ namespace Engine
 		f64_t			BoneBindMatrix[4][4]{}; // 바인드 뼈
 
 		int32_t			iNodeIndex = -1;	// 노드 연결용 인덱스
+		float4x4_t		OffsetMatrix{};		// (로딩 때 한 번 계산)
 	} FBX_CLUSTER_DATA;
 
 
@@ -135,6 +150,13 @@ namespace Engine
 	} FBX_SKIN_DATA;
 
 
+	// 컨트롤 포인트 하나에 영향을 주는 뼈 (최대 8개)
+	typedef struct tagPointBones
+	{
+		uint32_t	iBoneIndices[8]{};	// 클러스터 번호
+		f32_t		fWeights[8]{};		// 가중치 (0이면 빈 칸)
+	}POINT_BONES;
+
 
 	// 정점 + 인덱스 + 클러스터합친 Fbx데이터
 	typedef struct tagMeshData
@@ -144,6 +166,7 @@ namespace Engine
 		vector<FBX_SKIN_DATA>		FbxSkins;
 		vector<float3_t>			Points;			// 컨트롤 포인트 원래 위치 (스키닝 계산용)
 		vector<uint32_t>			PointIndices;	// 정점 i → 원래 컨트롤 포인트(위치) 번호
+		vector<VTXANIMMESH>			AnimVerticles;	// 스킨이 있을 때만 채움 (GPU 스키닝용)
 	}MESH_DATA;
 
 

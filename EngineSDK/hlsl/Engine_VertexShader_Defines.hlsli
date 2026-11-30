@@ -12,3 +12,9 @@ cbuffer Freq_Frame : register(b1)
     row_major matrix g_ViewInverse, g_ProjInverse;
     float4 g_vCamPosition;
 };
+
+// b2 : 뼈 행렬 표 (CModel::Bind_VertexShader가 매 프레임 채움)
+cbuffer Freq_Bone : register(b2)
+{
+    row_major matrix g_BoneMatrices[1024]; // CModel::m_iMaxBones와 같은 수
+};

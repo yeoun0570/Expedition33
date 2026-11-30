@@ -19,6 +19,8 @@ public:
 	HRESULT Initialize_Prototype(const vector<MESH_DATA>& MeshDatas,const vector<FBX_NODE_DATA>& NodeDatas, const map<string, string>& JointMap);
 	HRESULT Initialize(void* pArg) override;
 	HRESULT Render(uint32_t iMeshIndex);
+	HRESULT Bind_VertexShader(uint32_t iMeshIndex, uint32_t iSlot);
+
 	HRESULT Assemble(const CModel& SourceModel, const map<wstring_t, shared_ptr<CModel>>& PartModels);
 	HRESULT Set_Animation(const shared_ptr<FBX_ANIM_DATA>& pAnimData);
 	HRESULT Play_Animation(f64_t fTimeDelta);
@@ -49,18 +51,20 @@ private:
 	f64_t								m_fAnimTime = 0.0;		// 현재 재생 위치(초)
 	vector<float4x4_t>					m_GlobalMatrices;		// 공통 뼈대의 현재 글로벌 자세
 
+
+	shared_ptr<class CConstantBuffer>	m_pCB = { nullptr };
+	static constexpr uint32_t			m_iMaxBones{ 1024 };
+	vector<float4x4_t>					m_BoneMatrices;			// 올리기 전 계산용 배열
+
 private:
 	void	Build_BoneMapping(const CModel& SourceModel, vector<int32_t>& SourceNodeIndices) const;
 	HRESULT Build_DefaultPose(const CModel& SourceModel, const vector<int32_t>& SourceNodeIndices, vector<float4x4_t>& NodeMatrices) const;
 	HRESULT Bind_Source(const CModel& SourceModel);
-	HRESULT Calculate_ClusterMatrix(const FBX_CLUSTER_DATA& ClusterData, const float4x4_t& NodeMatrix,float4x4_t& SkinMatrix) const;
-	HRESULT Calculate_MeshVertices(uint32_t iMeshIndex, vector<VTXMESH>& Vertices) const;
 
 	HRESULT Calculate_GlobalMatrices(const vector<float4x4_t>& LocalMatrices, vector<float4x4_t>& GlobalMatrices) const;
 	void	Get_DefaultLocalMatrices(vector<float4x4_t>& LocalMatrices) const;
 	HRESULT	Sample_LocalMatrices(f64_t fTime, vector<float4x4_t>& LocalMatrices) const;
 	HRESULT	Apply_SourcePose(const vector<float4x4_t>& SourceGlobalMatrices);
-	HRESULT	Update_MeshVertices();
 
 public:
 	int32_t	Find_BoneIndex(const string& strBoneName) const;

@@ -102,6 +102,10 @@ HRESULT CMainApp::Ready_Statics()
         CPixelShader::Create(m_pDevice, m_pContext, TEXT("Bin/ShaderFiles/PixelShader/PS_Mesh.hlsl")))))
         return E_FAIL;
 
+    /* Prototype_Component_VS_AnimMesh */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_VS_AnimMesh"),
+        CVertexShader::Create(m_pDevice, m_pContext, TEXT("Bin/ShaderFiles/VertexShader/VS_AnimMesh.hlsl"), VTXANIMMESH::Elements, VTXANIMMESH::iNumElements))))
+        return E_FAIL;
 
 
     /* For.Prototype_GameObject_Verso */

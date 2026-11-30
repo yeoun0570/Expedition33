@@ -108,24 +108,6 @@ void CVerso::Priority_Update(const f32_t fTimeDelta)
 
 void CVerso::Update(const f32_t fTimeDelta)
 {
-    #ifdef _DEBUG
-    static f32_t	fAccTime = 0.f;
-    static uint32_t	iFrameCount = 0;
-
-    fAccTime += fTimeDelta;
-    ++iFrameCount;
-
-    if (fAccTime >= 1.f)
-    {
-        char_t szLog[64]{};
-        sprintf_s(szLog, "[FPS] %u\n", iFrameCount);
-        OutputDebugStringA(szLog);
-
-        fAccTime = 0.f;
-        iFrameCount = 0;
-    }
-#endif
-
 #pragma region ¸öÃ¼ º¯°æ
     if (GetKeyState('1') & 0x8000)
         Change_Parts(m_pDefaultBodyModelCom);
@@ -200,7 +182,7 @@ HRESULT CVerso::Ready_Components()
         TEXT("Com_Verso_Face_Model"), m_pFaceModelCom)))
         return E_FAIL;
 
-    if (FAILED(__super::Add_Component(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_VS_Mesh"),
+    if (FAILED(__super::Add_Component(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_VS_AnimMesh"),
         TEXT("Com_VS"), m_pShaderCom[ETOUI(SHADER::VERTEX)])))
         return E_FAIL;
 
@@ -263,6 +245,9 @@ HRESULT CVerso::Render_Model(const shared_ptr<CModel>& pModel)
 
     for (uint32_t i = 0; i < pModel->Get_NumMeshes(); ++i)
     {
+        if (FAILED(pModel->Bind_VertexShader(i, ETOUI(V_SLOT::BONE))))
+            return E_FAIL;
+
         if (FAILED(pModel->Render(i)))
             return E_FAIL;
     }

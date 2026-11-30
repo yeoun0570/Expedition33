@@ -47,21 +47,6 @@ void CCamera::Update(const f32_t fTimeDelta)
     __super::Update(fTimeDelta);
 
     Update_PipeLine();
-
-#ifdef _DEBUG
-    static f32_t fAcc = 0.f;
-    fAcc += fTimeDelta;
-    if (fAcc >= 1.f)
-    {
-        float4_t vPos{};
-        XMStoreFloat4(&vPos, m_pTransformCom->Get_State(STATE::POSITION));
-
-        char_t szLog[96]{};
-        sprintf_s(szLog, "[Cam] (%.2f, %.2f, %.2f)\n", vPos.x, vPos.y, vPos.z);
-        OutputDebugStringA(szLog);
-        fAcc = 0.f;
-    }
-#endif
 }
 
 void CCamera::Late_Update(const f32_t fTimeDelta)
