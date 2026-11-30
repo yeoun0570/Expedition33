@@ -95,6 +95,9 @@ HRESULT CVerso::Initialize(void* pArg)
     if (FAILED(Ready_Components()))
         return E_FAIL;
 
+    // 언리얼은 z축이 위, y축은 -y축이라서 정상적으로 맞추게 하기위한 작업(임시용)
+    m_pTransformCom->Rotation(-90.f, 180.f, 0.f);
+
     return S_OK;
 }
 
@@ -105,59 +108,12 @@ void CVerso::Priority_Update(const f32_t fTimeDelta)
 
 void CVerso::Update(const f32_t fTimeDelta)
 {
-    #ifdef _DEBUG
-    static f32_t	fAccTime = 0.f;
-    static uint32_t	iFrameCount = 0;
-
-    fAccTime += fTimeDelta;
-    ++iFrameCount;
-
-    if (fAccTime >= 1.f)
-    {
-        char_t szLog[64]{};
-        sprintf_s(szLog, "[FPS] %u\n", iFrameCount);
-        OutputDebugStringA(szLog);
-
-        fAccTime = 0.f;
-        iFrameCount = 0;
-    }
-#endif
-
-
-#pragma region 모델 테스트(월드, 뷰, 투영 행렬 적용)
-    //// 1. 월드 행렬: 원본 크기와 위치 유지
-    //// XMMatrixIdentity : 단위 행렬 만들기
-    //XMStoreFloat4x4(
-    //    &m_Transform.matWorld,
-    //    XMMatrixIdentity());
-    //
-    //// 2. 뷰 행렬: 카메라에서 모델 바라보기
-    //// XMMatrixLookAtLH : 뷰 행렬 만들기
-    //XMStoreFloat4x4(
-    //    &m_Transform.matView,
-    //    XMMatrixLookAtLH(
-    //        XMVectorSet(0.f, -3.f, 1.f, 1.f),   // 카메라 Eye
-    //        XMVectorSet(0.f, 0.f, 1.f, 1.f),    // 카메라 At
-    //        XMVectorSet(0.f, 0.f, 1.f, 0.f)));  // 카메라 Up: +Z
-    //
-    //// 3. 투영 행렬: 원근감 적용
-    //// XMMatrixPerspectiveFovLH : 투영 행렬 만들기
-    //XMStoreFloat4x4(
-    //    &m_Transform.matProj,
-    //    XMMatrixPerspectiveFovLH(
-    //        XMConvertToRadians(60.f),
-    //        static_cast<f32_t>(g_iWinSizeX) /
-    //        static_cast<f32_t>(g_iWinSizeY),
-    //        0.1f,
-    //        10000.f));
-#pragma endregion
-
 #pragma region 몸체 변경
     if (GetKeyState('1') & 0x8000)
-        Change_Body(m_pDefaultBodyModelCom);
+        Change_Parts(m_pDefaultBodyModelCom);
 
     else if (GetKeyState('2') & 0x8000)
-        Change_Body(m_pBikiniBBodyModelCom);
+        Change_Parts(m_pBikiniBBodyModelCom);
 
 #pragma endregion
 
@@ -197,6 +153,17 @@ HRESULT CVerso::Render()
     if (FAILED(__super::Render()))
         return E_FAIL;
     
+    if (FAILED(Bind_Shader_Resources()))
+        return E_FAIL;
+
+    if (FAILED(Render_Model(m_pCurBodyModelCom)))
+        return E_FAIL;
+
+    if (FAILED(Render_Model(m_pFaceModelCom)))
+        return E_FAIL;
+
+    if (FAILED(Release_Shader_Resources()))
+        return E_FAIL;
 
     return S_OK;
 }
@@ -215,16 +182,25 @@ HRESULT CVerso::Ready_Components()
         TEXT("Com_Verso_Face_Model"), m_pFaceModelCom)))
         return E_FAIL;
 
+    if (FAILED(__super::Add_Component(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_VS_AnimMesh"),
+        TEXT("Com_VS"), m_pShaderCom[ETOUI(SHADER::VERTEX)])))
+        return E_FAIL;
+
+    if (FAILED(__super::Add_Component(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_PS_Mesh"),
+        TEXT("Com_PS"), m_pShaderCom[ETOUI(SHADER::PIXEL)])))
+        return E_FAIL;
+
+
     // 첫 몸체 및 애니메이션 설정
     m_strAnimTag = TEXT("Verso_Idle_Base");
 
-    if (FAILED(Change_Body(m_pDefaultBodyModelCom)))
+    if (FAILED(Change_Parts(m_pDefaultBodyModelCom)))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CVerso::Change_Body(const shared_ptr<CModel>& pBodyModel)
+HRESULT CVerso::Change_Parts(const shared_ptr<CModel>& pBodyModel)
 {
     if (nullptr == pBodyModel)
         return E_FAIL;
@@ -246,7 +222,44 @@ HRESULT CVerso::Change_Body(const shared_ptr<CModel>& pBodyModel)
     if (FAILED(CGameInstance::Get().Set_Animation(ETOUI(LEVEL::STATIC), m_pAssembleModelCom, m_strAnimTag)))
         return E_FAIL;
     
+    m_pCurBodyModelCom = pBodyModel;
     
+    return S_OK;
+}
+
+HRESULT CVerso::Bind_Shader_Resources()
+{
+    for (auto& pShaderCom : m_pShaderCom)
+        pShaderCom->Begin();
+
+    if (FAILED(m_pTransformCom->Bind_VertexShader(0)))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT CVerso::Render_Model(const shared_ptr<CModel>& pModel)
+{
+    if (nullptr == pModel)
+        return E_FAIL;
+
+    for (uint32_t i = 0; i < pModel->Get_NumMeshes(); ++i)
+    {
+        if (FAILED(pModel->Bind_VertexShader(i, ETOUI(V_SLOT::BONE))))
+            return E_FAIL;
+
+        if (FAILED(pModel->Render(i)))
+            return E_FAIL;
+    }
+
+    return S_OK;
+}
+
+HRESULT CVerso::Release_Shader_Resources()
+{
+    for (auto& pShaderCom : m_pShaderCom)
+        pShaderCom->End();
+
     return S_OK;
 }
 

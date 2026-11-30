@@ -3,6 +3,8 @@
 #include "GameInstance.h"
 #include "BackGround.h"
 #include "Verso.h"
+#include "Terrain.h"
+#include "Camera_Free.h"
 
 CLoader::CLoader(ComPtr<ID3D11Device>& pDevice, ComPtr<ID3D11DeviceContext>& pContext)
 	: m_pDevice { pDevice },
@@ -82,7 +84,7 @@ HRESULT CLoader::Loading_For_LogoLV()
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::LOGO), TEXT("Prototype_Component_Texture_BackGround"),
                                                 CTexture::Create(m_pDevice, 
                                                                 m_pContext, 
-                                                                TEXT("Bin/Resources/Textures/Default%d.jpg"), 
+                                                                TEXT("Bin/Resources/Textures/Default%d.dds"), 
                                                  2))))
         return E_FAIL;
 
@@ -99,6 +101,39 @@ HRESULT CLoader::Loading_For_LogoLV()
 
 HRESULT CLoader::Loading_For_GamePlayLV()
 {
+    /* For.Prototype_Component_Texture_Terrain */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Terrain"),
+        CTexture::Create(m_pDevice, m_pContext, TEXT("Bin/Resources/Textures/Terrain/Tile0.jpg"), 1))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_VIBuffer_Terrain */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VIBuffer_Terrain"),
+        CVIBuffer_Terrain::Create(m_pDevice, m_pContext, TEXT("Bin/Resources/Textures/Terrain/Height.bmp")))))
+        return E_FAIL;
+
+
+    /* For.Prototype_Component_VertexShader_Terrain */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VertexShader_Terrain"),
+        CVertexShader::Create(m_pDevice, m_pContext, TEXT("Bin/ShaderFiles/VertexShader/VS_PosNorTex.hlsl"),
+            VTXNORTEX::Elements, VTXNORTEX::iNumElements,
+            "main_terrain"))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_PixelShader_Terrain */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_PixelShader_Terrain"),
+        CPixelShader::Create(m_pDevice, m_pContext, TEXT("Bin/ShaderFiles/PixelShader/PS_PosNorTex.hlsl"),
+            "main_terrain"))))
+        return E_FAIL;
+
+    /* For.Prototype_GameObject_Terrain */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Terrain"),
+                                                  CTerrain::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    if(FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Camera_Free"), 
+        CCamera_Free::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
     m_isFinished = true;
 
     return S_OK;

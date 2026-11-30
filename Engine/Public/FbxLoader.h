@@ -37,6 +37,8 @@ private:
 	HRESULT	Read_BoneNodes(FbxScene* pScene);
 	HRESULT	Read_MeshVertexIndex(FbxMesh* pMesh, MESH_DATA& MeshData);
 	void	Read_MeshCluster(FbxMesh* pMesh, MESH_DATA& MeshData);
+	void	Build_AnimVertices(MESH_DATA& MeshData);
+	void	Add_PointBone(POINT_BONES& Bone, uint32_t iIndex, f32_t fWeight);
 
 
 public:

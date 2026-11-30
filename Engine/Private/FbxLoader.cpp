@@ -126,6 +126,7 @@ HRESULT CFbxLoader::Load_Model(const char* pFilePath)
 			return E_FAIL;
 
 		Read_MeshCluster(pMesh, MeshData);
+		Build_AnimVertices(MeshData);
 
 		// 정점, 인덱스, 클러스터를 모두 채운 뒤 보관
  		m_MeshDatas.push_back(MeshData);
@@ -512,6 +513,17 @@ void CFbxLoader::Read_MeshCluster(FbxMesh* pMesh, MESH_DATA& MeshData)
 						}
 					}
 
+					// 뼈가 움직이기 전 기준을 미리 계산 (매 프레임 다시 구할 필요 없음)
+					const FbxAMatrix Offset = BoneBind.Inverse() * MeshBind;
+
+					for (uint32_t iRow = 0; iRow < 4; ++iRow)
+					{
+						for (uint32_t iCol = 0; iCol < 4; ++iCol)
+						{
+							ClusterData.OffsetMatrix.m[iRow][iCol] = static_cast<f32_t>(Offset.Get(iRow, iCol));
+						}
+					}
+
 					const f64_t* pWeights = pCluster->GetControlPointWeights();
 
 					for (int32_t iClusterVertex = 0; iClusterVertex < iClusterVertexCount; ++iClusterVertex)
@@ -530,6 +542,87 @@ void CFbxLoader::Read_MeshCluster(FbxMesh* pMesh, MESH_DATA& MeshData)
 			// 스킨 데이터 저장하기
 			MeshData.FbxSkins.push_back(SkinData);
 		}
+	}
+}
+
+void CFbxLoader::Build_AnimVertices(MESH_DATA& MeshData)
+{
+	/* 움직이는 정점들을 위한 GPU스키닝 작업 */
+	/* 클러스터(뼈 기준) 정보를 정점 기준(뼈 번호 8개 + 가중치 8개)으로 변환 */
+
+	// 스킨이 없으면 움직이는 정점부분 통과
+	if (MeshData.FbxSkins.size() != 1)
+		return;
+
+	const FBX_SKIN_DATA& SkinData = MeshData.FbxSkins[0];
+
+	// 1. 컨트롤 포인트(정점)마다 상자 하나씩
+	vector<POINT_BONES> PointBones(MeshData.Points.size());
+
+	// 2. 클러스터를 돌면서 각 정점의 상자에 클러스터 정보(뼈 번호, 가중치) 넣기
+	for (uint32_t iCluster = 0; iCluster < SkinData.FbxClusters.size(); ++iCluster)
+	{
+		for (const FBX_POINT_WEIGHT& PointWeight : SkinData.FbxClusters[iCluster].FbxPointWeights)
+		{
+			if (PointWeight.iPointIndex < 0 || static_cast<uint64_t>(PointWeight.iPointIndex) >= PointBones.size())
+				continue;
+
+			Add_PointBone(PointBones[PointWeight.iPointIndex], iCluster, static_cast<f32_t>(PointWeight.fWeight));
+		}
+	}
+
+	// 3. 정점마다 기존 정보 + 자기 점의 상자 복사
+	MeshData.AnimVerticles.resize(MeshData.Verticles.size());
+
+	for (uint64_t iVertex = 0; iVertex < MeshData.Verticles.size(); ++iVertex)
+	{
+		const VTXMESH& Src = MeshData.Verticles[iVertex]; // 총 정점들 중 정점 하나
+		const POINT_BONES& Bones = PointBones[MeshData.PointIndices[iVertex]]; // 뼈 번호와 가중치가 있는 뼈들
+		VTXANIMMESH& Dst = MeshData.AnimVerticles[iVertex]; // 스키닝을 적용할 정점 하나
+
+		// 정점의 기본 정보들을 스키닝할 정점에게 그대로 적용
+		Dst.vPosition = Src.vPosition;
+		Dst.vTexCoord = Src.vTexCoord;
+		Dst.vNormal = Src.vNormal;
+		Dst.vTangent = Src.vTangent;
+
+		// 가중치의 총합 구하기
+		f32_t fSum = 0.f;
+		for (uint32_t i = 0; i < 8; ++i)
+			fSum += Bones.fWeights[i];
+
+		
+		for (uint32_t i = 0; i < 8; ++i)
+		{
+			// 이전에 적용해놓은 뼈 번호 그대로 적용
+			Dst.iBlendIndices[i] = Bones.iBoneIndices[i];
+
+			// 가중치 합이 1이 되도록 맞춰두기. (8개를 넘어서 잘린 경우 대비)
+			Dst.fBlendWeights[i] = (fSum > 0.f) ? Bones.fWeights[i] / fSum : 0.f;
+		}
+	}
+
+}
+
+void CFbxLoader::Add_PointBone(POINT_BONES& Bones, uint32_t iBoneIndex, f32_t fWeight)
+{
+	if (fWeight <= 0.f)
+		return;
+
+	// 가중치가 가장 작은 칸 찾기
+	uint32_t iMinSlot = 0;
+
+	for (uint32_t i = 0; i < 8; ++i)
+	{
+		if (Bones.fWeights[i] < Bones.fWeights[iMinSlot])
+			iMinSlot = i;
+	}
+
+	// 새 가중치가 더 크면 그 칸을 교체
+	if (fWeight > Bones.fWeights[iMinSlot])
+	{
+		Bones.iBoneIndices[iMinSlot] = iBoneIndex; // 가중치가 가장 작은 똑같은 인덱스 번호에 해당 뼈 번호 적용
+		Bones.fWeights[iMinSlot] = fWeight;
 	}
 }
 
