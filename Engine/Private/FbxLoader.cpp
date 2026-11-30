@@ -392,6 +392,9 @@ HRESULT CFbxLoader::Read_MeshVertexIndex(FbxMesh* pMesh, MESH_DATA& MeshData)
 	MeshData.PointIndices.reserve(static_cast<uint64_t>(iPolygonCount) * 3);
 	MeshData.Indices.reserve(static_cast<uint64_t>(iPolygonCount) * 3);
 
+	// 컨트롤 포인트마다 "이 점으로 이미 만든 정점 번호들" 목록
+	// (한 점에서 나오는 정점은 보통 1~4개라 목록이 짧다)
+	vector<vector<uint32_t>> PointVertices(static_cast<uint64_t>(iPointCount));
 
 	// 삼각형 꼭짓점 하나 = GPU 정점 하나
 	for (int32_t iPolygon = 0; iPolygon < iPolygonCount; ++iPolygon)
@@ -443,12 +446,30 @@ HRESULT CFbxLoader::Read_MeshVertexIndex(FbxMesh* pMesh, MESH_DATA& MeshData)
 				};
 			}
 
-			// 새 정점 번호 == 지금까지 쌓인 정점 수
-			MeshData.Indices.push_back(static_cast<uint32_t>(MeshData.Verticles.size()));
-			// 구조체에 넣어놓은 삼각형 정보(위치, 법선, UV) 저장
-			MeshData.Verticles.push_back(Vertex);
-			// 정점의 위치 번호 정보 저장
-			MeshData.PointIndices.push_back(static_cast<uint32_t>(iPointIndex));
+			// 같은 점에서 이미 만든 정점 중 노멀·UV까지 같은 게 있는지 찾는다.
+			uint32_t	iVertexIndex = UINT32_MAX;	// 못 찾으면 UINT32_MAX
+
+			for (uint32_t iCandidate : PointVertices[iPointIndex])
+			{
+				if (Is_SameVertex(MeshData.Verticles[iCandidate], Vertex))
+				{
+					iVertexIndex = iCandidate;
+					break;
+				}
+			}
+
+			// 없으면 새 정점을 만들고, 이 점의 목록에 기록한다.
+			if (UINT32_MAX == iVertexIndex)
+			{
+				iVertexIndex = static_cast<uint32_t>(MeshData.Verticles.size());
+
+				MeshData.Verticles.push_back(Vertex);
+				MeshData.PointIndices.push_back(static_cast<uint32_t>(iPointIndex));
+				PointVertices[iPointIndex].push_back(iVertexIndex);
+			}
+
+			// 삼각형은 (새로 만들었든 재사용이든) 그 정점 번호를 가리킨다.
+			MeshData.Indices.push_back(iVertexIndex);
 		}
 	}
 
@@ -602,6 +623,17 @@ void CFbxLoader::Build_AnimVertices(MESH_DATA& MeshData)
 		}
 	}
 
+}
+
+bool_t CFbxLoader::Is_SameVertex(const VTXMESH& Src, const VTXMESH& Dst) const
+{
+	/* 같은 컨트롤 포인트에서 나온 정점끼리만 비교한다. (위치·뼈 정보는 이미 같음) */
+
+	return Src.vNormal.x == Dst.vNormal.x &&
+		Src.vNormal.y == Dst.vNormal.y &&
+		Src.vNormal.z == Dst.vNormal.z &&
+		Src.vTexCoord.x == Dst.vTexCoord.x &&
+		Src.vTexCoord.y == Dst.vTexCoord.y;
 }
 
 void CFbxLoader::Add_PointBone(POINT_BONES& Bones, uint32_t iBoneIndex, f32_t fWeight)
